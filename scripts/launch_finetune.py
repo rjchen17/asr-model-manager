@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 import argparse
-import os
 import subprocess
 from pathlib import Path
 
@@ -15,8 +14,8 @@ args = parser.parse_args()
 search_dir = args.search_dir
 finetune_script = args.finetune_script
 
-if not finetune_script.is_file() or not os.access(finetune_script, os.X_OK):
-    parser.error(f"fairseq_ft.sbatch not found or not executable at {finetune_script}")
+if not finetune_script.is_file():
+    parser.error(f"fairseq_ft.sbatch not found at {finetune_script}")
 
 launched = 0
 skipped = 0
@@ -36,7 +35,7 @@ for checkpoint in sorted(search_dir.glob("*-cpt/checkpoint_best.pt")):
                 skipped += 1
                 continue
         print(f"Launching finetune for {name}")
-        subprocess.run([str(finetune_script), str(search_dir), name], check=True)
+        subprocess.run(["sbatch", str(finetune_script), search_dir.name, name], check=True)
         launched += 1
 
 print(f"\nDone: {launched} launched, {skipped} skipped.")
