@@ -24,7 +24,7 @@ for checkpoint in sorted(search_dir.glob("*-cpt/checkpoint_best.pt")):
     name = checkpoint.parent.name.removesuffix("-cpt")
     ft_dir = search_dir / f"{name}-ft"
 
-    if ft_dir.is_dir():
+    if (ft_dir / "checkpoint_best.pt").is_file():
         print(f"Skipping {name} — {name}-ft already exists")
         skipped += 1
     else:
